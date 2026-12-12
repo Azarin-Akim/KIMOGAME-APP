@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080b14"><title>KIMOGAME</title>
+<style>
+:root{--bg:#080b14;--panel:#111827;--line:#26354c;--cyan:#55eaff;--purple:#a879ff;--text:#eff7ff;--muted:#91a4bd}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#182c45 0,#080b14 55%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button{border:0;color:inherit;font:inherit;cursor:pointer}#app{--mx:50%;--my:25%;position:relative;isolation:isolate;overflow:hidden;max-width:520px;margin:auto;min-height:100dvh;padding:18px 16px 28px;display:flex;flex-direction:column}
+#app:before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(260px circle at var(--mx) var(--my),#4deaff18,transparent 70%);transition:background .12s} .hero{animation:heroFloat 4s ease-in-out infinite}.mascot{animation:mascotPulse 3s ease-in-out infinite} .mode,.tile,.panel,.skin{transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}.mode:active,.tile:active{transform:scale(.975)}.mode:hover,.tile:hover{border-color:#55eaff88;box-shadow:0 10px 28px #32dfff18}.tile{transform-style:preserve-3d}.screen.active{animation:screenIn .35s ease both}@keyframes heroFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}@keyframes mascotPulse{0%,100%{filter:drop-shadow(0 0 15px #55eaff55)}50%{filter:drop-shadow(0 0 29px #55eaffaa)}}@keyframes screenIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}header{display:flex;justify-content:space-between;align-items:center;margin:4px 0 20px}.logo{font-weight:1000;letter-spacing:3px;font-size:23px}.logo span{color:var(--cyan);text-shadow:0 0 16px #55eaff88}.wallet{border:1px solid #29465c;background:#101d2b;border-radius:30px;padding:9px 14px;color:#ffe58a;font-weight:800}
+.screen{display:none}.screen.active{display:block}.hero{text-align:center;padding:16px 0 18px}.mascot{width:150px;height:150px;margin:0 auto 12px;filter:drop-shadow(0 0 22px #55eaff66)}h1{font-size:28px;letter-spacing:4px;margin:6px 0}.sub{color:var(--muted);font-size:12px;letter-spacing:2px}
+.panel{background:linear-gradient(145deg,#131f30,#0e1522);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 12px 35px #0005}
+.mode{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;padding:16px 17px;margin:9px 0;border-radius:15px;background:#18283b;border:1px solid #2c425a}.mode b{display:block;font-size:16px;letter-spacing:1px}.mode small{display:block;color:var(--muted);margin-top:4px}.mode em{font-style:normal;color:var(--cyan);font-size:23px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.tile{background:#121e2d;border:1px solid var(--line);border-radius:15px;padding:14px;text-align:left}.tile strong{display:block;margin-top:6px}.tile small{color:var(--muted)}
+.primary{background:linear-gradient(100deg,#27cfe8,#688aff);color:#06111b;font-weight:900;border-radius:14px;padding:14px 18px;width:100%;box-shadow:0 0 22px #39d9f044}.secondary{background:#1a293c;border:1px solid #344c67;border-radius:12px;padding:11px 14px}.row{display:flex;gap:9px;align-items:center}.between{justify-content:space-between}.section-title{font-size:12px;letter-spacing:2px;color:var(--muted);margin:18px 2px 8px}
+#gameWrap{position:relative;height:min(70dvh,650px);min-height:430px;border:1px solid #29415c;border-radius:22px;overflow:hidden;background:#080e1a;touch-action:none}canvas{width:100%;height:100%;display:block}.hud{position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;pointer-events:none;font-weight:900;text-shadow:0 2px 8px #000}.hud span{background:#07111dcc;border:1px solid #31445c;border-radius:12px;padding:7px 11px}.game-actions{display:flex;gap:9px;margin-top:12px}.game-actions button{flex:1}
+.skin{display:flex;gap:12px;align-items:center;padding:12px;background:#121e2d;border:1px solid var(--line);border-radius:15px;margin:9px 0}.skin canvas{width:62px;height:62px;flex:none;border-radius:50%;background:#0a1220}.skin-info{flex:1}.skin-info b{display:block}.skin-info small{color:var(--muted)}.skin button{background:#1c3850;border:1px solid #3b637c;border-radius:10px;padding:9px 11px;font-weight:800;color:var(--cyan)}.skin button:disabled{opacity:.5;color:#9aa8b9}
+.match3-panel{background:linear-gradient(145deg,#131f30,#0b1220);border:1px solid #34445e;border-radius:20px;padding:12px;margin:14px 0;box-shadow:0 12px 35px #0006}
+.match3-hud{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px}.match3-stat{flex:1;text-align:center;padding:10px 6px;border:1px solid #30445e;background:#0b1524;border-radius:12px}.match3-stat small{display:block;color:var(--muted);font-size:10px;letter-spacing:1px}.match3-stat b{font-size:20px}
+#match3Board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;touch-action:manipulation;user-select:none}
+.gem{aspect-ratio:1;border:1px solid #ffffff38;border-radius:11px;background:linear-gradient(145deg,#1c2b42,#101a2b);padding:0;display:grid;place-items:center;font-size:clamp(17px,5.5vw,27px);box-shadow:inset 0 1px 0 #ffffff12,0 3px 8px #0004;transition:transform .14s,border-color .14s,filter .14s;min-width:0}
+.gem.selected{border:2px solid #fff;transform:scale(.91);filter:drop-shadow(0 0 8px #55eaff)}.gem:disabled{opacity:.55}.gem.pop{animation:gemPop .22s ease}@keyframes gemPop{50%{transform:scale(1.18);filter:brightness(1.8)}}
+.match3-actions{display:flex;gap:9px}.match3-actions button{flex:1}.match3-message{min-height:20px;color:#b9a2ff;text-align:center;font-size:12px;margin:9px 0}
+.achievement{padding:12px;border-radius:13px;background:#121e2d;border:1px solid var(--line);margin:8px 0}.achievement small{display:block;color:var(--muted);margin-top:3px}
+.back{margin-top:12px;width:100%}.notice{color:#9db2ca;font-size:12px;text-align:center;line-height:1.5;margin:12px 4px}
+
+/* KIMOGAME — fixed, no-scroll match-three layout on phones */
+body.match3-lock{height:100dvh;min-height:100dvh;overflow:hidden;overscroll-behavior:none}
+#app.match3-lock{height:100dvh;min-height:0;overflow:hidden;padding: max(7px,env(safe-area-inset-top)) 12px max(7px,env(safe-area-inset-bottom));}
+#app.match3-lock header{flex:none;margin:2px 0 7px}
+#app.match3-lock .screen#match3.active{display:flex;flex:1;min-height:0;flex-direction:column;overflow:hidden;gap:0;animation:none}
+#match3 h1{font-size:clamp(20px,5vw,26px);letter-spacing:3px;margin:2px 0 3px;flex:none}
+#match3>.sub{font-size:9px;line-height:1.3;margin-bottom:5px;flex:none}
+.match3-panel{display:flex;flex:1;min-height:0;flex-direction:column;justify-content:center;margin:5px 0 7px;padding:clamp(7px,2vw,12px);}
+.match3-hud{flex:none;margin-bottom:clamp(6px,1.8vh,12px);gap:6px}
+.match3-stat{padding:6px 3px}.match3-stat b{font-size:clamp(16px,4.5vw,20px)}.match3-stat small{font-size:9px}
+#match3Board{width:min(100%, calc(100dvh - 300px));max-width:430px;aspect-ratio:1/1;align-self:center;gap:clamp(2px,1vw,5px);touch-action:none;overscroll-behavior:contain}
+.gem{border-radius:clamp(5px,1.8vw,11px);aspect-ratio:1;padding:0;overflow:hidden;background:linear-gradient(145deg,#1c2b42,#101a2b)}
+.gem.selected{transform:scale(.92);border:2px solid #fff;box-shadow:0 0 12px #a879ff, inset 0 0 12px #ffffff22}
+.gem-shape{width:76%;height:76%;display:block;position:relative;filter:drop-shadow(0 2px 3px #000a);border:0;background:var(--gem);clip-path:var(--gem-shape)}
+.gem-shape:before{content:'';position:absolute;inset:10% 14% 20% 16%;background:linear-gradient(135deg,#ffffffd9,transparent 48%);clip-path:var(--gem-highlight)}
+/* Шесть кристаллов намеренно различаются и цветом, и силуэтом */
+.gem.t0{--gem:#18b8ff}.gem.t0 .gem-shape{--gem:linear-gradient(145deg,#9cecff,#168de8 58%,#0750a8);--gem-shape:circle(48%);--gem-highlight:polygon(0 0,100% 0,55% 100%)}
+.gem.t1{--gem:#a78bfa}.gem.t1 .gem-shape{--gem:linear-gradient(145deg,#e1d5ff,#8b5cf6 55%,#5426bd);--gem-shape:polygon(50% 0,100% 50%,50% 100%,0 50%);--gem-highlight:polygon(50% 0,100% 0,50% 100%)}
+.gem.t2{--gem:#ff4f76}.gem.t2 .gem-shape{--gem:linear-gradient(145deg,#ffc0cf,#f43f68 55%,#a90e3b);--gem-shape:polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%);--gem-highlight:polygon(0 0,100% 0,50% 100%)}
+.gem.t3{--gem:#a3e635}.gem.t3 .gem-shape{--gem:linear-gradient(145deg,#e7ffad,#84cc16 55%,#397c0b);--gem-shape:polygon(50% 0,100% 100%,0 100%);--gem-highlight:polygon(50% 0,100% 100%,50% 72%)}
+.gem.t4{--gem:#ffb020}.gem.t4 .gem-shape{--gem:linear-gradient(145deg,#ffe4a3,#f59e0b 55%,#a94b08);--gem-shape:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);--gem-highlight:polygon(0 0,100% 0,50% 100%)}
+.gem.t5{--gem:#f5f7ff}.gem.t5 .gem-shape{--gem:linear-gradient(145deg,#ffffff,#cbd5e1 55%,#64748b);--gem-shape:polygon(50% 0,61% 34%,98% 35%,69% 58%,79% 96%,50% 73%,21% 96%,31% 58%,2% 35%,39% 34%);--gem-highlight:polygon(50% 0,100% 0,50% 70%)}
+.match3-message{flex:none;min-height:17px;margin:6px 0 0;font-size:11px}
+.match3-actions{flex:none;gap:8px}.match3-actions button{padding:10px 12px;font-size:13px}
+#match3>.notice{flex:none;margin:5px 0 0;font-size:10px}
+.audio-toggle{background:#15243a;border:1px solid #3b5271;border-radius:12px;padding:8px 11px;color:#c7b1ff;font-weight:800}
+@media(max-height:700px){#match3Board{width:min(100%,calc(100dvh - 265px))}.match3-panel{padding:7px}.match3-hud{margin-bottom:5px}#match3>.notice{display:none}}
+@media(max-width:360px){#match3Board{width:min(100%,calc(100dvh - 275px))}.match3-panel{padding:6px}.match3-actions button{font-size:11px;padding:9px 7px}}
+@media(min-width:701px){body.match3-lock{height:auto;min-height:100vh;overflow:auto}#app.match3-lock{height:auto;min-height:100vh;overflow:visible}#app.match3-lock .screen#match3.active{display:block}.match3-panel{display:block}#match3Board{width:100%;max-width:430px}}
+
+
+/* GEM MATCH — tactile swipe and polished cascade animations */
+#match3Board{touch-action:none; -webkit-user-select:none; user-select:none}
+.gem{position:relative;will-change:transform,opacity;transition:transform .19s cubic-bezier(.2,.8,.2,1),filter .18s,border-color .18s,opacity .18s}
+.gem .gem-shape{pointer-events:none;transition:transform .18s cubic-bezier(.2,.8,.2,1),filter .18s}
+.gem.selected{transform:scale(.94);filter:brightness(1.25) drop-shadow(0 0 9px #a879ff)}
+.gem.dragging{z-index:5;transition:none!important;transform:translate(var(--drag-x,0px),var(--drag-y,0px)) scale(1.08)!important;filter:brightness(1.3) drop-shadow(0 8px 13px #000b)!important}
+.gem.push-preview{z-index:4;transition:transform .08s linear!important;transform:translate(var(--push-x,0px),var(--push-y,0px)) scale(.97)!important}
+.gem.swap-out{z-index:6;transition:transform .17s cubic-bezier(.2,.8,.2,1)!important}
+.gem.swap-back{transition:transform .16s cubic-bezier(.2,.8,.2,1)!important;transform:translate(0,0)!important}
+.gem.cracking{z-index:3;pointer-events:none;animation:gemCrack .32s cubic-bezier(.2,.7,.2,1) forwards}
+.gem.cracking .gem-shape{animation:gemShatter .32s ease-in forwards}
+.gem.falling{animation:gemFall .34s cubic-bezier(.18,.75,.25,1) both;animation-delay:var(--fall-delay,0ms)}
+@keyframes gemCrack{0%{opacity:1;transform:scale(1) rotate(0)}28%{opacity:1;transform:scale(1.18) rotate(5deg);filter:brightness(2.1)}58%{opacity:.9;transform:scale(.82) rotate(-7deg)}100%{opacity:0;transform:scale(.12) rotate(18deg);filter:brightness(2.8)}}
+@keyframes gemShatter{0%{transform:scale(1)}35%{transform:scale(1.22)}100%{transform:scale(.15) rotate(25deg);filter:blur(2px)}}
+@keyframes gemFall{0%{opacity:.35;transform:translateY(-115%) scale(.82)}65%{opacity:1;transform:translateY(7%) scale(1.035)}82%{transform:translateY(-3%) scale(.99)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.gem,.gem .gem-shape{transition:none!important}.gem.cracking,.gem.cracking .gem-shape,.gem.falling{animation-duration:.01ms!important}}
+
+
+.case-card{display:flex;align-items:center;gap:12px;padding:15px;margin:12px 0 16px;border:1px solid #6b50a9;border-radius:18px;background:linear-gradient(130deg,#17132b,#101a2d 65%,#21153a);box-shadow:0 0 24px #a879ff20}
+.case-art{width:58px;height:58px;flex:none;display:grid;place-items:center;border-radius:15px;font-size:30px;color:#ffe58a;background:radial-gradient(circle at 35% 25%,#a879ff,#422a76 58%,#17132b);box-shadow:0 0 20px #a879ff66}
+.case-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}.case-copy b{letter-spacing:2px;color:#d9c2ff}.case-copy small{font-size:11px;color:#aab8ca;line-height:1.35}.case-copy strong{color:#ffe27a;font-size:14px}.case-card button{width:auto;flex:none;padding:11px 12px;font-size:11px}
+.case-result{position:fixed;inset:0;z-index:30;background:#030611e8;backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:22px}.case-result.open{display:flex}.case-result-panel{position:relative;width:100%;max-width:330px;text-align:center;padding:24px 18px;border:1px solid #a879ff;border-radius:22px;background:linear-gradient(160deg,#1b1730,#0a1220);box-shadow:0 0 50px #a879ff44}.case-result-x{position:absolute;top:9px;right:10px;width:36px;height:36px;border:1px solid #64748b;border-radius:50%;background:#111c2d;color:#fff;font-size:23px;line-height:1;cursor:pointer}.case-result-actions{display:flex;gap:9px;margin-top:14px}.case-result-actions button{flex:1;margin:0}.case-result-panel canvas{width:150px;height:150px;display:block;margin:10px auto}.case-result-panel .case-rarity{font-size:11px;letter-spacing:3px;color:#c9aaff}.case-result-panel h2{margin:8px 0;color:#fff}.case-result-panel p{color:#aab8ca;font-size:13px}
+
+/* Welcome intro overlay */
+#welcomeIntro{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 42%,#182b4b 0%,#080d1a 48%,#02040a 100%);opacity:1;transition:opacity .55s ease,visibility .55s ease;overflow:hidden}
+#welcomeIntro::before,#welcomeIntro::after{content:"";position:absolute;width:72vw;height:72vw;max-width:520px;max-height:520px;border:1px solid #54eaff35;border-radius:50%;box-shadow:0 0 70px #54eaff16,inset 0 0 70px #a879ff12;animation:introOrbit 9s linear infinite}
+#welcomeIntro::after{width:95vw;height:95vw;border-color:#a879ff25;animation-duration:14s;animation-direction:reverse}
+#welcomeIntro.hide{opacity:0;visibility:hidden;pointer-events:none}
+.welcome-content{position:relative;z-index:1;width:min(100%,360px);text-align:center;animation:introRise .85s cubic-bezier(.2,.8,.2,1) both}
+.welcome-crown{font-size:34px;color:#ffe27a;text-shadow:0 0 18px #ffe27a;animation:introPulse 1.8s ease-in-out infinite}
+.welcome-logo{font-size:clamp(36px,11vw,54px);font-weight:1000;letter-spacing:3px;color:#f5fbff;text-shadow:0 0 12px #54eaff,0 0 34px #54eaff88;margin:12px 0 4px}
+.welcome-logo span{color:#a879ff;text-shadow:0 0 20px #a879ff}
+.welcome-kicker{font-size:10px;letter-spacing:4px;color:#8da9c5;margin-bottom:32px}
+.welcome-title{font-size:clamp(22px,7vw,29px);font-weight:900;color:#fff;letter-spacing:1px;margin:0 0 10px}
+.welcome-copy{font-size:13px;line-height:1.6;color:#aabbd0;margin:0 auto 28px;max-width:270px}
+.welcome-enter{width:100%;padding:16px;border:1px solid #72eaff;border-radius:14px;background:linear-gradient(100deg,#14516a,#443078);color:#fff;font-size:13px;font-weight:900;letter-spacing:2px;box-shadow:0 0 25px #54eaff44;animation:introButton 2s ease-in-out infinite}
+@keyframes introRise{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes introPulse{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.13);filter:brightness(1.5)}}
+@keyframes introOrbit{to{transform:rotate(360deg)}}
+@keyframes introButton{0%,100%{box-shadow:0 0 16px #54eaff33}50%{box-shadow:0 0 32px #a879ff66}}
+@media(prefers-reduced-motion:reduce){#welcomeIntro::before,#welcomeIntro::after,.welcome-content,.welcome-crown,.welcome-enter{animation:none}}
+
+#cheatReward{display:none;position:fixed;inset:0;z-index:1100;align-items:center;justify-content:center;padding:22px;background:#02040bdc;backdrop-filter:blur(10px)}
+#cheatReward.open{display:flex}
+#cheatReward .reward-box{width:100%;max-width:330px;text-align:center;padding:26px 20px;border:1px solid #ffe27a;border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#57431e,#17172a 65%,#0a1220);box-shadow:0 0 55px #ffcf4b44;animation:rewardPop .45s cubic-bezier(.2,.8,.2,1) both}
+#cheatReward .reward-amount{font-size:clamp(34px,10vw,48px);font-weight:1000;letter-spacing:-2px;color:#ffe27a;text-shadow:0 0 22px #ffcf4b88;margin:10px 0}
+#cheatReward .reward-label{font-size:11px;letter-spacing:3px;color:#d7c69a}
+@keyframes rewardPop{from{opacity:0;transform:translateY(18px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+
+/* CS-style case roulette */
+#caseRoulette{display:none;position:fixed;inset:0;z-index:1200;background:#030611ed;backdrop-filter:blur(11px);align-items:center;justify-content:center;padding:18px}
+#caseRoulette.open{display:flex}
+.roulette-shell{width:min(100%,520px);padding:22px 14px 18px;border:1px solid #405675;border-radius:22px;background:linear-gradient(155deg,#17263b,#0a1220 70%);box-shadow:0 25px 90px #000b,0 0 35px #55eaff18;text-align:center;overflow:hidden}
+.roulette-kicker{font-size:10px;letter-spacing:3px;color:#91a9c5;font-weight:900}
+.roulette-title{font-size:23px;letter-spacing:2px;font-weight:1000;margin:7px 0 17px}
+.roulette-window{height:150px;position:relative;overflow:hidden;border:1px solid #3b506b;border-radius:14px;background:linear-gradient(180deg,#07101d,#111d2e);box-shadow:inset 0 0 35px #0009}
+.roulette-window:before,.roulette-window:after{content:"";position:absolute;z-index:3;top:0;bottom:0;width:54px;pointer-events:none}
+.roulette-window:before{left:0;background:linear-gradient(90deg,#07101d,transparent)}
+.roulette-window:after{right:0;background:linear-gradient(270deg,#07101d,transparent)}
+.roulette-marker{position:absolute;z-index:5;left:50%;top:0;bottom:0;width:2px;background:#ffe27a;box-shadow:0 0 12px #ffe27a;transform:translateX(-1px)}
+.roulette-marker:before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);border-left:9px solid transparent;border-right:9px solid transparent;border-top:13px solid #ffe27a}
+.roulette-track{height:100%;display:flex;align-items:center;gap:8px;width:max-content;padding:0 8px;transform:translateX(0);will-change:transform}
+.roulette-item{width:104px;height:118px;flex:none;border:1px solid #43536b;border-bottom:4px solid var(--rarity,#6d819b);border-radius:10px;background:linear-gradient(160deg,#1b2b40,#0b1422);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 5px;gap:5px}
+.roulette-item.winner{background:linear-gradient(160deg,#3b3020,#171b27);border-color:#ffe27a;box-shadow:0 0 22px #ffe27a55}
+.roulette-item canvas{width:58px;height:58px;display:block;flex:none}
+.roulette-item b{font-size:10px;letter-spacing:.5px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.roulette-item small{font-size:8px;color:#aab8ca;letter-spacing:1px}
+.roulette-status{min-height:20px;margin:13px 0 4px;color:#aabbd0;font-size:12px}
+#caseRoulette .roulette-close{width:100%;margin-top:10px;display:none}
+#caseRoulette.finished .roulette-close{display:block}
+#caseRoulette.finished .roulette-status{color:#ffe27a;font-weight:900}
+@media(prefers-reduced-motion:reduce){.roulette-track{transition-duration:.01ms!important}}
+
+</style></head>
+<body><div id="app">
+<header><div class="logo">KIMO<span>GAME</span></div><div class="wallet">◈ <b id="coins">0</b></div></header>
+<section id="home" class="screen active">
+ <div class="hero"><canvas class="mascot" id="heroMascot" width="180" height="180"></canvas><h1>KIMOGAME</h1><div class="sub">DARK ARCADE · PLAY YOUR WAY</div><div id="homeNickname" class="sub" style="margin-top:9px;color:var(--cyan)">PLAYER</div></div>
+ <div class="section-title">ВЫБЕРИ РЕЖИМ</div>
+ <button class="mode" onclick="startGame('jump')"><span><b>JUMP MODE</b><small>Прыгай по платформам · монеты на высоте</small></span><em>↟</em></button>
+ <button class="mode" onclick="startMatch3()"><span><b>THREE IN A ROW</b><small>Собирай кристаллы · создавай комбо</small></span><em>✦</em></button>
+ 
+ <div class="grid">
+  <button class="tile" onclick="show('shop')">◈ <strong>МАГАЗИН</strong><small>Персонажи и скины</small></button>
+  <button class="tile" onclick="show('achievements')">✦ <strong>ДОСТИЖЕНИЯ</strong><small>Твои игровые цели</small></button>
+  <button class="tile" onclick="show('stats')">♛ <strong>РЕКОРДЫ</strong><small>Личная статистика</small></button>
+  <button class="tile" onclick="show('characters')">● <strong>ПЕРСОНАЖ</strong><small>Выбранный герой</small></button>
+  <button class="tile" onclick="openProfile()">◎ <strong>ПРОФИЛЬ</strong><small>Изменить никнейм</small></button>
+ </div>
+ <p class="notice">Монеты сохраняются между запусками. Собирай их во время прыжков и открывай новые образы.</p>
+</section>
+<section id="game" class="screen">
+ <div id="gameWrap"><canvas id="gameCanvas"></canvas><div class="hud"><span id="score">ОЧКИ 0</span><span id="runCoins">◈ 0</span></div>
+  <div id="pausePanel" style="display:none;position:absolute;inset:0;background:#050914c9;backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:24px;text-align:center;z-index:4">
+   <div style="width:100%;max-width:290px;background:#111c2d;border:1px solid #38516d;border-radius:20px;padding:22px">
+    <div style="font-size:30px">Ⅱ</div><h2 style="margin:8px 0">ПАУЗА</h2><p class="notice">Передохни. Твой прогресс сохранён в этом забеге.</p>
+    <button class="primary" onclick="pauseGame()">▶ ПРОДОЛЖИТЬ</button>
+    <button class="secondary" style="width:100%;margin-top:9px" onclick="restartGame()">↻ НАЧАТЬ ЗАНОВО</button>
+    <button class="secondary" style="width:100%;margin-top:9px" onclick="leaveGame()">⌂ В МЕНЮ</button>
+   </div>
+  </div>
+  <div id="gameOverPanel" style="display:none;position:absolute;inset:0;background:#050914df;backdrop-filter:blur(7px);align-items:center;justify-content:center;padding:24px;text-align:center">
+   <div style="width:100%;max-width:290px;background:#111c2d;border:1px solid #38516d;border-radius:20px;padding:22px">
+    <div style="font-size:30px">✦</div><h2 style="margin:8px 0">ЗАБЕГ ОКОНЧЕН</h2><p id="finalStats" class="notice"></p>
+    <button class="primary" onclick="restartGame()">↻ НАЧАТЬ ЗАНОВО</button>
+    <button class="secondary" style="width:100%;margin-top:9px" onclick="leaveGame()">⌂ В МЕНЮ</button>
+   </div>
+  </div>
+ </div>
+ <div class="game-actions"><button class="secondary" onclick="pauseGame()">Ⅱ ПАУЗА</button><button class="secondary" onclick="restartGame()">↻ ЗАНОВО</button><button class="secondary" onclick="leaveGame()">⌂ МЕНЮ</button></div>
+ <p class="notice" id="controls">Веди пальцем за персонажем, чтобы двигаться.</p>
+</section>
+<section id="match3" class="screen">
+ <div class="row between" style="flex:none;align-items:center"><h1>GEM MATCH</h1><button id="audioToggle" class="audio-toggle" onclick="toggleAudio()">♫ ЗВУК ВКЛ</button></div><p class="sub">СОБИРАЙ КОМБИНАЦИИ ИЗ ТРЁХ И БОЛЕЕ КРИСТАЛЛОВ</p>
+ <div class="match3-panel">
+  <div class="match3-hud"><div class="match3-stat"><small>ОЧКИ</small><b id="match3Score">0</b></div><div class="match3-stat"><small id="match3MovesLabel">ХОДЫ</small><b id="match3Moves">30</b></div><div class="match3-stat"><small>РЕКОРД</small><b id="match3Best">0</b></div></div>
+  <div id="match3Board" aria-label="Игровое поле три в ряд"></div>
