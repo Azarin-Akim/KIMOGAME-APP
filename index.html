@@ -265,6 +265,23 @@ body.match3-lock{height:100dvh;min-height:100dvh;overflow:hidden;overscroll-beha
 .settings-select{width:100%;padding:13px;border-radius:12px;border:1px solid #405b78;background:#0b1525;color:#eaf5ff;font-size:14px;margin-top:8px}
 .settings-toggle{width:100%;margin:8px 0 4px}
 .settings-hint{font-size:10px;color:#8fa4bd;margin:9px 2px 0}
+
+/* DAILY MISSIONS */
+.daily-summary{border-color:#66552f;background:linear-gradient(145deg,#282238,#121b2b)}
+.daily-timer-track{height:6px;border-radius:8px;background:#29364b;overflow:hidden;margin-top:12px}
+.daily-timer-track i{height:100%;display:block;width:100%;border-radius:8px;background:linear-gradient(90deg,#55eaff,#a879ff);transition:width .5s}
+.daily-card{padding:14px;margin:10px 0;border:1px solid #344760;border-radius:16px;background:linear-gradient(145deg,#15253a,#101827);box-shadow:0 9px 24px #0003}
+.daily-card.done{border-color:#4b9b80;background:linear-gradient(145deg,#142d30,#101c28)}
+.daily-card.claimed{opacity:.72;border-color:#53617a}
+.daily-top{display:flex;align-items:flex-start;gap:10px}
+.daily-icon{width:39px;height:39px;flex:none;display:grid;place-items:center;border-radius:12px;background:#55eaff18;color:#72eaff;font-size:20px}
+.daily-copy{flex:1;min-width:0}.daily-copy b{display:block;font-size:13px;line-height:1.35}.daily-copy small{display:block;color:#94a9c2;font-size:10px;margin-top:4px}
+.daily-reward{color:#ffe27a;font-size:12px;font-weight:900;white-space:nowrap}
+.daily-progress{height:7px;border-radius:9px;background:#29384d;overflow:hidden;margin:12px 0 8px}
+.daily-progress i{height:100%;display:block;border-radius:9px;background:linear-gradient(90deg,#39cfe8,#a879ff)}
+.daily-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#91a5bd;font-size:10px}
+.daily-claim{width:auto;padding:9px 13px;border-radius:10px;background:linear-gradient(100deg,#ffe27a,#f3ae43);color:#241a05;font-size:10px;font-weight:1000}
+.daily-claim:disabled{background:#26364b;color:#8296ad;opacity:1}
 </style></head>
 <body><div id="app">
 <header><div class="logo">KIMO<span>GAME</span></div><div class="wallet">◈ <b id="coins">0</b></div></header>
@@ -277,10 +294,12 @@ body.match3-lock{height:100dvh;min-height:100dvh;overflow:hidden;overscroll-beha
  <div class="home-tools-grid">
   <button class="home-tool" onclick="show('shop')"><span>◈</span><b>МАГАЗИН</b><small>Скины и кейсы</small></button>
   <button class="home-tool" onclick="show('achievements')"><span>✦</span><b>ДОСТИЖЕНИЯ</b><small>Твои цели</small></button>
+   <button class="home-tool" onclick="openDailies()"><span>◷</span><b>ДЕЙЛИКИ</b><small>3 задания · золото</small></button>
   <button class="home-tool" onclick="show('stats')"><span>♛</span><b>РЕКОРДЫ</b><small>Личная статистика</small></button>
+  <button class="home-tool" onclick="show('settings')"><span>⚙</span><b>НАСТРОЙКИ</b><small>Звук, музыка и язык</small></button>
   <button class="home-tool" onclick="show('characters')"><span>●</span><b>ПЕРСОНАЖ</b><small>Твоя коллекция</small></button>
   <button class="home-tool home-tool-profile" onclick="openProfile()"><span>◎</span><b>ПРОФИЛЬ ИГРОКА</b><small>Никнейм, уровень и твоя статистика</small><i>ОТКРЫТЬ ↗</i></button>
-  <button class="home-tool" onclick="show('settings')"><span>⚙</span><b>НАСТРОЙКИ</b><small>Звук, музыка и язык</small></button>
+
  </div>
  <button class="home-donate" onclick="openDonation()"><span class="home-donate-icon">✦</span><span><b>ПОДДЕРЖАТЬ KIMOGAME</b><small>Помоги проекту развиваться</small></span><em>↗</em></button>
  <p class="notice home-footnote">Играй · Собирай · Открывай новое</p>
@@ -293,6 +312,12 @@ body.match3-lock{height:100dvh;min-height:100dvh;overflow:hidden;overscroll-beha
   <button class="home-mode home-mode-breaker" onclick="startNeonBreaker()"><span class="home-mode-icon">▦</span><span class="home-mode-copy"><b>NEON BREAKER</b><small>Разбивай блоки своим персонажем</small></span><span class="home-mode-arrow">↗</span></button>
  </div>
  <button class="secondary back games-back" onclick="show('home')">← В ГЛАВНОЕ МЕНЮ</button>
+</section>
+<section id="dailies" class="screen">
+ <div class="games-heading"><div><div class="games-kicker">KIMOGAME DAILY</div><h1>ЕЖЕДНЕВНЫЕ ЗАДАНИЯ</h1><p class="sub">Три цели. Награды за каждую.</p></div><span class="games-count">◷<br><small>DAILY</small></span></div>
+ <div class="panel daily-summary"><div class="row between"><b>ОБНОВЛЕНИЕ ЗАДАНИЙ</b><strong id="dailyTimer" style="color:#ffe27a;font-variant-numeric:tabular-nums">24:00:00</strong></div><div class="daily-timer-track"><i id="dailyTimerBar"></i></div><p class="notice" style="margin-bottom:0">Новые задания появляются каждые 24 часа. Прогресс сохраняется после выхода из игры.</p></div>
+ <div id="dailyList"></div><div class="notice">Выполняй задания в любых игровых сессиях. Награду нужно забрать вручную.</div>
+ <button class="secondary back" onclick="show('home')">← В ГЛАВНОЕ МЕНЮ</button>
 </section>
 <section id="settings" class="screen">
  <div class="games-heading"><div><div class="games-kicker">KIMOGAME CONTROL</div><h1>НАСТРОЙКИ</h1><p class="sub">Настрой игру под себя</p></div><span class="games-count">⚙<br><small>SETUP</small></span></div>
@@ -467,7 +492,63 @@ const putyaFaceImage=new Image();putyaFaceImage.src=PUTYA_FACE_SRC;
 const zelyaFaceImage=new Image();zelyaFaceImage.src=ZELYA_FACE_SRC;
 const kimoFaceImage=new Image();kimoFaceImage.onload=()=>{if($('heroMascot')&&save.selected==='kimo')drawMascot($('heroMascot').getContext('2d'),90,90,64,'kimo')};kimoFaceImage.src=KIMO_FACE_SRC;
 let save=JSON.parse(localStorage.getItem('snowjump-save')||'{}');
-save={coins:save.coins||0,owned:save.owned||['original'],selected:save.selected||'original',jumpBest:save.jumpBest||0,match3Best:save.match3Best||0,flappyBest:0,games:save.games||0,totalCoins:save.totalCoins||0,totalScore:save.totalScore||0,nickname:(typeof save.nickname==='string'&&save.nickname.trim())?save.nickname.trim():'PLAYER',hesoyamRedeemed:save.hesoyamRedeemed===true};
+save={coins:save.coins||0,owned:save.owned||['original'],selected:save.selected||'original',jumpBest:save.jumpBest||0,match3Best:save.match3Best||0,flappyBest:0,games:save.games||0,totalCoins:save.totalCoins||0,totalScore:save.totalScore||0,nickname:(typeof save.nickname==='string'&&save.nickname.trim())?save.nickname.trim():'PLAYER',hesoyamRedeemed:save.hesoyamRedeemed===true,promoIDidItRedeemed:save.promoIDidItRedeemed===true,daily:save.daily||null};
+
+const DAILY_DURATION=24*60*60*1000;
+const DAILY_POOL=[
+ ['jumpScore',220,'Набери 220 очков в JUMP MODE','↟',280],['jumpScore',320,'Набери 320 очков в JUMP MODE','↟',320],['jumpScore',450,'Набери 450 очков в JUMP MODE','↟',360],
+ ['jumpCoins',12,'Подбери 12 монеток в JUMP MODE','◈',260],['jumpCoins',18,'Подбери 18 монеток в JUMP MODE','◈',300],['jumpCoins',25,'Подбери 25 монеток в JUMP MODE','◈',350],
+ ['springs',3,'Используй 3 пружины','🌀',270],['springs',5,'Используй 5 пружин','🌀',330],['springs',7,'Используй 7 пружин','🌀',390],
+ ['jumpPlatforms',35,'Преодолей 35 платформ','▤',260],['jumpPlatforms',50,'Преодолей 50 платформ','▤',310],['jumpPlatforms',70,'Преодолей 70 платформ','▤',370],
+ ['matchScore',1000,'Набери 1 000 очков в THREE IN A ROW','✦',280],['matchScore',1600,'Набери 1 600 очков в THREE IN A ROW','✦',330],['matchScore',2400,'Набери 2 400 очков в THREE IN A ROW','✦',390],
+ ['matchGems',45,'Собери 45 кристаллов в комбинациях','💎',260],['matchGems',70,'Собери 70 кристаллов в комбинациях','💎',320],['matchGems',100,'Собери 100 кристаллов в комбинациях','💎',380],
+ ['matchCombos',4,'Сделай 4 комбинации на 4+ кристалла','⚡',300],['matchCombos',6,'Сделай 6 комбинаций на 4+ кристалла','⚡',350],['matchCombos',8,'Сделай 8 комбинаций на 4+ кристалла','⚡',400],
+ ['matchCoins',12,'Заработай 12 монет в THREE IN A ROW','◈',270],['matchCoins',18,'Заработай 18 монет в THREE IN A ROW','◈',320],['matchCoins',25,'Заработай 25 монет в THREE IN A ROW','◈',380],
+ ['matchGames',2,'Заверши 2 партии в THREE IN A ROW','🎮',300],['matchGames',3,'Заверши 3 партии в THREE IN A ROW','🎮',390],
+ ['jumpGames',2,'Заверши 2 забега в JUMP MODE','🏁',300],['jumpGames',3,'Заверши 3 забега в JUMP MODE','🏁',390],
+ ['coins',20,'Собери 20 монет в любых режимах','◈',280],['coins',30,'Собери 30 монет в любых режимах','◈',340],['coins',45,'Собери 45 монет в любых режимах','◈',400],
+ ['breakerGames',2,'Сыграй 2 раунда в NEON BREAKER','▦',290],['breakerGames',3,'Сыграй 3 раунда в NEON BREAKER','▦',370],
+ ['breakerScore',500,'Набери 500 очков в NEON BREAKER','▦',300],['breakerScore',800,'Набери 800 очков в NEON BREAKER','▦',370],
+ ['breakerBricks',30,'Разбей 30 блоков в NEON BREAKER','▧',280],['breakerBricks',50,'Разбей 50 блоков в NEON BREAKER','▧',360],
+ ['matchMoves',20,'Сделай 20 успешных ходов в THREE IN A ROW','↔',280],['matchMoves',30,'Сделай 30 успешных ходов в THREE IN A ROW','↔',350],
+ ['jumpScore',180,'Набери 180 очков за один забег','↟',260],['jumpScore',280,'Набери 280 очков за один забег','↟',310],
+ ['matchGems',35,'Собери 35 кристаллов в комбинациях','💎',250],['matchCombos',3,'Сделай 3 большие комбинации','⚡',270],
+ ['matchCoins',10,'Заработай 10 монет в THREE IN A ROW','◈',250],['jumpPlatforms',30,'Преодолей 30 платформ','▤',250],
+ ['coins',15,'Собери 15 монет в любых режимах','◈',250],['springs',3,'Поймай 3 пружины в JUMP MODE','🌀',300],
+ ['breakerScore',400,'Набери 400 очков в NEON BREAKER','▦',260],['breakerBricks',25,'Разбей 25 блоков в NEON BREAKER','▧',260],
+ ['matchMoves',15,'Сделай 15 успешных ходов в THREE IN A ROW','↔',250],['jumpGames',2,'Заверши два полноценных забега','🏁',300]
+];
+function dailyGenerate(now){
+ const pool=DAILY_POOL.slice(),picked=[];
+ while(picked.length<3&&pool.length){const idx=Math.floor(Math.random()*pool.length),t=pool.splice(idx,1)[0];picked.push({id:t[0]+'_'+t[1]+'_'+picked.length,stat:t[0],goal:t[1],label:t[2],icon:t[3],reward:Math.floor(100+Math.random()*51),progress:0,claimed:false});}
+ save.daily={version:2,startedAt:now,tasks:picked};
+}
+function dailyEnsure(){
+ const d=save.daily,now=Date.now();
+ if(!d||d.version!==2||!Array.isArray(d.tasks)||!d.startedAt||now-d.startedAt>=DAILY_DURATION||now<d.startedAt)dailyGenerate(now);
+}
+function dailyAdd(stat,amount=1){
+ dailyEnsure();let changed=false;
+ save.daily.tasks.forEach(t=>{if(t.stat===stat&&!t.claimed){const before=t.progress;t.progress=Math.min(t.goal,(t.progress||0)+amount);if(t.progress!==before)changed=true;}});
+ if(changed){persist();if($('dailies')&&$('dailies').classList.contains('active'))renderDailies();}
+}
+function dailyClaim(index){
+ dailyEnsure();const t=save.daily.tasks[index];if(!t||t.claimed||t.progress<t.goal)return;
+ t.claimed=true;save.coins=(Number(save.coins)||0)+t.reward;save.totalCoins=(Number(save.totalCoins)||0)+t.reward;persist();renderDailies();
+}
+function dailyFormat(ms){const sec=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return [h,m,s].map(v=>String(v).padStart(2,'0')).join(':');}
+function renderDailies(){
+ dailyEnsure();const list=$('dailyList');if(!list)return;
+ list.innerHTML=save.daily.tasks.map((t,i)=>{const pct=Math.min(100,Math.round(t.progress/t.goal*100)),done=t.progress>=t.goal,claimed=t.claimed;
+ return `<article class="daily-card ${done?'done':''} ${claimed?'claimed':''}"><div class="daily-top"><div class="daily-icon">${t.icon}</div><div class="daily-copy"><b>${t.label}</b><small>${claimed?'Награда получена':done?'Задание выполнено! Забери награду.':'Ежедневное задание'}</small></div><div class="daily-reward">◈ ${t.reward}</div></div><div class="daily-progress"><i style="width:${pct}%"></i></div><div class="daily-bottom"><span>${Math.min(t.progress,t.goal)} / ${t.goal}</span><button class="daily-claim" ${!done||claimed?'disabled':''} onclick="dailyClaim(${i})">${claimed?'ПОЛУЧЕНО':done?'ЗАБРАТЬ':'В ПРОЦЕССЕ'}</button></div></article>`;
+ }).join('');
+}
+function openDailies(){dailyEnsure();renderDailies();show('dailies');}
+function updateDailyClock(){
+ dailyEnsure();const left=DAILY_DURATION-(Date.now()-save.daily.startedAt),timer=$('dailyTimer'),bar=$('dailyTimerBar');
+ if(timer)timer.textContent=dailyFormat(left);if(bar)bar.style.width=(Math.max(0,left)/DAILY_DURATION*100)+'%';
+}
+
 function persist(){localStorage.setItem('snowjump-save',JSON.stringify(save));$('coins').textContent=save.coins}
 function updateNicknameUI(){$('homeNickname').textContent=save.nickname}
 function openProfile(){show('profile')}
@@ -493,6 +574,23 @@ function saveNickname(){
   message.textContent='КОД АКТИВИРОВАН — НАЧИСЛЕНО 200 000 МОНЕТ!';
   const reward=$('cheatReward');
   if(reward)reward.classList.add('open');
+  return;
+ }
+
+ // I DID IT: one-time promotional reward entered in the player nickname field.
+ if(value.toUpperCase()==='I DID IT'){
+  if(save.promoIDidItRedeemed===true || localStorage.getItem('kimogame-promo-i-did-it')==='1'){
+   save.promoIDidItRedeemed=true;
+   persist();
+   message.textContent='Промокод I DID IT уже был использован на этом устройстве.';
+   return;
+  }
+  save.promoIDidItRedeemed=true;
+  save.coins=(Number(save.coins)||0)+10000;
+  save.totalCoins=(Number(save.totalCoins)||0)+10000;
+  localStorage.setItem('kimogame-promo-i-did-it','1');
+  persist();
+  message.textContent='ПРОМОКОД АКТИВИРОВАН — НАЧИСЛЕНО 10 000 МОНЕТ!';
   return;
  }
 
@@ -643,7 +741,7 @@ function renderProfile(){
  if(avatar)drawMascot(avatar.getContext('2d'),90,90,64,save.selected);
  if(skinCanvas)drawMascot(skinCanvas.getContext('2d'),50,50,37,save.selected);
 }
-function show(id){if(id!=='match3')stopGameAudio();document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');const lock=id==='match3';$('app').classList.toggle('match3-lock',lock);document.body.classList.toggle('match3-lock',lock);if(id==='shop')renderShop();if(id==='characters')renderCharacters();if(id==='achievements')renderAchievements();if(id==='stats')renderStats();if(id==='profile')renderProfile()}
+function show(id){if(id!=='match3')stopGameAudio();document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');const lock=id==='match3';$('app').classList.toggle('match3-lock',lock);document.body.classList.toggle('match3-lock',lock);if(id==='shop')renderShop();if(id==='characters')renderCharacters();if(id==='achievements')renderAchievements();if(id==='stats')renderStats();if(id==='profile')renderProfile();if(id==='dailies')renderDailies()}
 function renderShop(){ $('shopList').innerHTML='';skins.filter(s=>s.id!=='kimo'||(hasKimoSecretNick()&&save.owned.includes('kimo'))).forEach(s=>{let owned=save.owned.includes(s.id),selected=save.selected===s.id;let d=document.createElement('div');d.className='skin';d.innerHTML=`<canvas width="90" height="90"></canvas><div class="skin-info"><b>${s.name} ${selected?'✓':''}</b><small>${s.desc}<br>АКСЕССУАР: ${({headphones:'НЕОНОВЫЕ НАУШНИКИ',goggles:'ЛЕДЯНЫЕ ОЧКИ',scarf:'СВЕТЯЩИЙСЯ ШАРФ',horns:'ДЕМОНСКИЕ РОГА',visor:'ГОЛОГРАФИЧЕСКИЙ ВИЗОР',earmuffs:'МЕХОВЫЕ НАУШНИКИ',halo:'НЕОНОВЫЙ ОРЕОЛ',spikes:'КИБЕР-ШИПЫ',antenna:'АНТЕННА',crown:'КОРОНА'})[s.accessory]}<br>${s.rarity} · ${s.price?'◈ '+s.price:'БЕСПЛАТНО'}</small></div><button ${owned?'':save.coins<s.price?'disabled':''}>${selected?'ВЫБРАН':owned?'ВЫБРАТЬ':'КУПИТЬ'}</button>`;drawMascot(d.querySelector('canvas').getContext('2d'),45,45,34,s.id);d.querySelector('button').onclick=()=>{if(!owned){if(save.coins<s.price)return;save.coins-=s.price;save.owned.push(s.id)}save.selected=s.id;persist();renderShop()};$('shopList').append(d)})}
 function renderCharacters(){
  $('characterList').innerHTML='';
@@ -812,7 +910,7 @@ function drawCoin(c){
  ctx.fillStyle='#9a6500';ctx.font='900 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('★',c.x,c.y+.5);
  ctx.restore()
 }
-function finish(){if(game.over)return;game.over=true;stopDoodleMusic();save.games++;save.totalScore+=game.score;save.jumpBest=Math.max(save.jumpBest,game.score);persist();cancelAnimationFrame(raf);$('finalStats').textContent='Очки: '+game.score+' · Монеты: '+game.runCoins;$('gameOverPanel').style.display='flex'}
+function finish(){if(game.over)return;game.over=true;stopDoodleMusic();dailyAdd('jumpGames',1);save.games++;save.totalScore+=game.score;save.jumpBest=Math.max(save.jumpBest,game.score);persist();cancelAnimationFrame(raf);$('finalStats').textContent='Очки: '+game.score+' · Монеты: '+game.runCoins;$('gameOverPanel').style.display='flex'}
 function drawGameOver(){ctx.fillStyle='#050914bb';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='900 30px system-ui';ctx.fillText('GAME OVER',W/2,H/2-65);ctx.font='16px system-ui';ctx.fillText('Очки: '+game.score,W/2,H/2-25);ctx.fillStyle='#ffdf69';ctx.fillText('Монеты: '+game.runCoins,W/2,H/2+5);ctx.fillStyle='#55eaff';ctx.font='bold 15px system-ui';ctx.fillText('Нажми «МЕНЮ», чтобы продолжить',W/2,H/2+50)}
 function loop(t){if(!game||game.over||paused)return;let dt=Math.min((t-(game.lastTime||t))/16.67,2);game.lastTime=t;game.frames++;ctx.clearRect(0,0,W,H);let grd=ctx.createLinearGradient(0,0,0,H);grd.addColorStop(0,'#101d32');grd.addColorStop(1,'#070b15');ctx.fillStyle=grd;ctx.fillRect(0,0,W,H);for(let i=0;i<34;i++){let x=(i*83)%W,y=(i*137+game.frames*.35)%H;ctx.fillStyle='#7ddfff55';ctx.fillRect(x,y,2,2)}
 let p=game.player;p.prevY=p.y;
@@ -825,21 +923,21 @@ if(p.y<H*.42&&p.vy<0){
   const oldY=a.y;a.y+=shift;
   // Считаем каждую платформу, которую игрок пролетел вверх, ровно один раз.
   if(!a.passScored && oldY<=p.y+19 && a.y>p.y+19){
-   a.passScored=true;game.score++;$('score').textContent='ОЧКИ '+game.score;
+   a.passScored=true;game.score++;dailyAdd('jumpScore',1);dailyAdd('jumpPlatforms',1);$('score').textContent='ОЧКИ '+game.score;
   }
  });
  game.coins.forEach(c=>c.y+=shift);game.boosters.forEach(b=>b.y+=shift)
 }
 // Каждая платформа, пересечённая вверх во время усиления, приносит одно очко.
 /* Очки за пролет платформ теперь начисляются при прокрутке камеры выше. */
-game.platforms.forEach(a=>{ctx.fillStyle=a.boost==='spring'?'#ffb84d':'#56eaff';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=a.boost==='spring'?17:12;ctx.fillRect(a.x,a.y,a.w,a.h);ctx.shadowBlur=0;if(a.boost==='spring'){ctx.font='20px system-ui';ctx.textAlign='center';ctx.fillText('🌀',a.x+a.w/2,a.y-5)}const crossed=p.prevY+19<=a.y+4&&p.y+19>=a.y&&p.vy>0;if(crossed&&p.x>a.x-12&&p.x<a.x+a.w+12){p.y=a.y-19;p.vy=a.boost==='spring'?-18:-9.5;if(a.boost==='spring')p.boostScoreTimer=120;a.boost=null}});// Не удаляем нижнюю опорную плитку, пока она ещё доступна для приземления.
+game.platforms.forEach(a=>{ctx.fillStyle=a.boost==='spring'?'#ffb84d':'#56eaff';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=a.boost==='spring'?17:12;ctx.fillRect(a.x,a.y,a.w,a.h);ctx.shadowBlur=0;if(a.boost==='spring'){ctx.font='20px system-ui';ctx.textAlign='center';ctx.fillText('🌀',a.x+a.w/2,a.y-5)}const crossed=p.prevY+19<=a.y+4&&p.y+19>=a.y&&p.vy>0;if(crossed&&p.x>a.x-12&&p.x<a.x+a.w+12){p.y=a.y-19;p.vy=a.boost==='spring'?-18:-9.5;if(a.boost==='spring'){p.boostScoreTimer=120;dailyAdd('springs',1)}a.boost=null}});// Не удаляем нижнюю опорную плитку, пока она ещё доступна для приземления.
 const lowestPlatform=game.platforms.reduce((m,a)=>!m||a.y>m.y?a:m,null);
 game.platforms=game.platforms.filter(a=>a.permanent || a.y<H+20 || a===lowestPlatform);
 if(--game.boosterSpawnIn<=0)spawnBooster();
 game.boosters=game.boosters.filter(b=>!b.taken&&b.y<H+40);
-game.boosters.forEach(b=>{drawBooster(b);if(Math.hypot(b.x-p.x,b.y-p.y)<29){b.taken=true;activateBooster(b.type);}});
+game.boosters.forEach(b=>{drawBooster(b);if(Math.hypot(b.x-p.x,b.y-p.y)<29){b.taken=true;if(b.type==='spring')dailyAdd('springs',1);activateBooster(b.type);}});
 while(game.platforms.length<10){let top=Math.min(...game.platforms.map(a=>a.y));const special=(game.platformCount+1)%10===0;const plat={x:Math.random()*(W-70),y:top-88-Math.random()*24,w:62,h:9,used:false,boost:special?'spring':null};game.platforms.push(plat);game.platformCount++;if(game.platformCount%5===0)addCoin(plat.x+plat.w/2,plat.y-34);}if(p.y>H+30)finish();
-game.coins=game.coins.filter(c=>!c.taken);game.coins.forEach(c=>{drawCoin(c);if(Math.hypot(c.x-p.x,c.y-p.y)<29){c.taken=true;sfx('coin');game.runCoins++;save.coins++;save.totalCoins++;persist();$('runCoins').textContent='◈ '+game.runCoins}});drawMascot(ctx,p.x,p.y,19,save.selected);
+game.coins=game.coins.filter(c=>!c.taken);game.coins.forEach(c=>{drawCoin(c);if(Math.hypot(c.x-p.x,c.y-p.y)<29){c.taken=true;sfx('coin');dailyAdd('jumpCoins',1);dailyAdd('coins',1);game.runCoins++;save.coins++;save.totalCoins++;persist();$('runCoins').textContent='◈ '+game.runCoins}});drawMascot(ctx,p.x,p.y,19,save.selected);
 if(p.boostTimer>0){ctx.save();ctx.textAlign='center';ctx.font='900 11px system-ui';ctx.fillStyle=p.boostType==='jetpack'?'#ffb15e':'#b8ff91';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=12;ctx.fillText('JETPACK!',p.x,p.y-31);ctx.restore();}
 $('score').textContent='ОЧКИ '+game.score;$('runCoins').textContent='◈ '+game.runCoins;raf=requestAnimationFrame(loop)}
 let dragging=false,activePointer=null,dragOffsetX=0;
@@ -985,7 +1083,7 @@ function m3TrySwap(a,b){
   [first,second].forEach(el=>{if(el){el.classList.add('swap-back');setTimeout(()=>el.classList.remove('swap-back'),190)}});
   return false
  }
- m3.busy=true;m3.comboChain=0;if(!m3Infinite)m3.moves--;m3.selected=null;sfx('swap');
+ m3.busy=true;m3.comboChain=0;if(!m3Infinite)m3.moves--;dailyAdd('matchMoves',1);m3.selected=null;sfx('swap');
  $('match3Message').textContent='Отлично! Комбинация найдена.';
  const boardRect=$('match3Board').getBoundingClientRect();
  const dx=(b.c-a.c)*(boardRect.width/8),dy=(b.r-a.r)*(boardRect.height/8);
@@ -1054,7 +1152,7 @@ function m3Resolve(){
  }
  const count=matches.length,points=count*10+(count>=5?50:count===4?20:0);
  if(count>=4||(m3.comboChain||0)>0)m3Cheer();m3.comboChain=(m3.comboChain||0)+1;
- m3.score+=points;m3.coinsEarned=(m3.coinsEarned||0)+2;save.coins=(save.coins||0)+2;save.totalCoins=(save.totalCoins||0)+2;persist();sfx(count>=4?'combo':'match');
+ m3.score+=points;dailyAdd('matchScore',points);dailyAdd('matchGems',count);if(count>=4)dailyAdd('matchCombos',1);dailyAdd('matchCoins',2);dailyAdd('coins',2);m3.coinsEarned=(m3.coinsEarned||0)+2;save.coins=(save.coins||0)+2;save.totalCoins=(save.totalCoins||0)+2;persist();sfx(count>=4?'combo':'match');
  $('match3Message').textContent=(count>=5?'СУПЕР-КОМБО! +':count===4?'КОМБО! +':'+')+points+' очков · +2 ◈';
  matches.forEach(([r,c])=>{
   const gem=$(`match3Board`).querySelector(`.gem[data-r="${r}"][data-c="${c}"]`);
@@ -1073,8 +1171,9 @@ function m3Resolve(){
  },310)
 }
 function m3HasPossibleMove(){for(let r=0;r<8;r++)for(let c=0;c<8;c++){for(const [dr,dc] of [[1,0],[0,1]]){const nr=r+dr,nc=c+dc;if(nr>7||nc>7)continue;m3Swap({r,c},{r:nr,c:nc});const ok=m3FindMatches().length>0;m3Swap({r,c},{r:nr,c:nc});if(ok)return true}}return false}
-function m3Finish(){clearTimeout(m3HintTimer);m3ClearHint();if(m3Infinite)return;m3.ended=true;sfx('combo');save.match3Best=Math.max(save.match3Best||0,m3.score);persist();$('match3Message').textContent=`Игра окончена! Результат: ${m3.score}. Получено за комбинации: ${m3.coinsEarned||0} ◈`;renderMatch3()}
+function m3Finish(){clearTimeout(m3HintTimer);m3ClearHint();if(m3Infinite)return;m3.ended=true;dailyAdd('matchGames',1);sfx('combo');save.match3Best=Math.max(save.match3Best||0,m3.score);persist();$('match3Message').textContent=`Игра окончена! Результат: ${m3.score}. Получено за комбинации: ${m3.coinsEarned||0} ◈`;renderMatch3()}
 
+dailyEnsure();updateDailyClock();setInterval(()=>{const old=save.daily&&save.daily.startedAt;dailyEnsure();if(old!==save.daily.startedAt)renderDailies();updateDailyClock();},1000);
 persist();
 document.addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('#match3Board')){if(audioEnabled){audioInit();sfx('tap')}}} ,{passive:true});
 const app=$('app');function menuGlow(x,y){const r=app.getBoundingClientRect();app.style.setProperty('--mx',((x-r.left)/r.width*100)+'%');app.style.setProperty('--my',((y-r.top)/r.height*100)+'%')}app.addEventListener('pointermove',e=>menuGlow(e.clientX,e.clientY),{passive:true});app.addEventListener('pointerdown',e=>menuGlow(e.clientX,e.clientY),{passive:true});
@@ -1247,12 +1346,12 @@ document.addEventListener('DOMContentLoaded',()=>{
    const py=state.y-state.vy*dt;
    if(py+r<=b.y||py-r>=b.y+b.h)state.vy=Math.abs(state.vy);
    else state.vx*=-1;
-   b.hp--;b.flash=8;state.combo++;state.comboTimer=70;
+   b.hp--;b.flash=8;state.combo++;state.comboTimer=70;if(typeof dailyAdd==='function')dailyAdd('breakerScore',b.hp<=0?10:3);
    // Each impact adds a small amount of momentum; speed is capped for fairness.
    const impactSpeed=Math.min(state.maxSpeed,Math.hypot(state.vx,state.vy)+0.045);
    const impactAngle=Math.atan2(state.vy,state.vx);
    state.vx=Math.cos(impactAngle)*impactSpeed;state.vy=Math.sin(impactAngle)*impactSpeed;
-   if(b.hp<=0){b.alive=false;state.score+=10;state.coins++;save.coins=(save.coins||0)+1;save.totalCoins=(save.totalCoins||0)+1;persist();burst(state.x,state.y,b.color,true);if(typeof sfx==='function')sfx('coin');}
+   if(b.hp<=0){b.alive=false;if(typeof dailyAdd==='function'){dailyAdd('breakerBricks',1);dailyAdd('coins',1)}state.score+=10;state.coins++;save.coins=(save.coins||0)+1;save.totalCoins=(save.totalCoins||0)+1;persist();burst(state.x,state.y,b.color,true);if(typeof sfx==='function')sfx('coin');}
    else{state.score+=3;burst(state.x,state.y,b.color,false);if(typeof sfx==='function')sfx('tap');}
    hud();break;
   }
@@ -1263,14 +1362,14 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(state.comboTimer>0)state.comboTimer-=dt;else state.combo=0;
   state.shake*=.84;state.flash=Math.max(0,state.flash-dt*.035);
   if(state.bricks.every(b=>!b.alive)){
-   state.won=true;state.flash=0;setNextVisible(true);
+   state.won=true;if(typeof dailyAdd==='function')dailyAdd('breakerGames',1);state.flash=0;setNextVisible(true);
    save.breakerBestLevel=Math.max(save.breakerBestLevel||1,state.level+1);persist();
    el('breakerMessage').textContent='Уровень '+state.level+' пройден! Переходи дальше — блоки станут сложнее.';
    burst(W/2,H/2,'#b9faff',true);draw();return;
   }
   if(state.y>H+25){
    state.lives--;hud();
-   if(state.lives<=0){state.over=true;el('breakerMessage').textContent='Попытка окончена. Монеты за разбитые блоки сохранены.';draw();return;}
+   if(state.lives<=0){state.over=true;if(typeof dailyAdd==='function')dailyAdd('breakerGames',1);el('breakerMessage').textContent='Попытка окончена. Монеты за разбитые блоки сохранены.';draw();return;}
    serve();state.flash=.8;
   }
   draw();state.last=t;raf=requestAnimationFrame(loop);
